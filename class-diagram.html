@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookMyShow - Class Diagram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            padding: 10px 20px;
+            background: white;
+            font-size: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-box {
+            width: 30px;
+            height: 20px;
+            border: 1px solid #333;
+            border-radius: 2px;
+        }
+
+        .legend-interface { background: #e8f4f8; }
+        .legend-abstract { background: #fff4e6; }
+        .legend-concrete { background: #f0f9e8; }
+        .legend-enum { background: #f3e5f5; }
+
+        .legend-connector {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .connector-implements {
+            border-top: 2px dashed #9b59b6;
+            width: 20px;
+        }
+
+        .connector-extends {
+            border-top: 2px solid #e74c3c;
+            width: 20px;
+        }
+
+        .connector-uses {
+            border-top: 2px solid #3498db;
+            width: 20px;
+        }
+
+        .connector-depends {
+            border-top: 2px dashed #95a5a6;
+            width: 20px;
+        }
+
+        #diagram {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: white;
+        }
+
+        svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .class-box {
+            position: absolute;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 4px;
+            min-width: 200px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            cursor: move;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            user-select: none;
+        }
+
+        .class-box.dragging {
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .class-header {
+            padding: 8px;
+            border-bottom: 1px solid #333;
+            font-weight: bold;
+            text-align: center;
+            background: #f8f9fa;
+        }
+
+        .stereotype {
+            font-size: 10px;
+            font-style: italic;
+            color: #666;
+        }
+
+        .class-content {
+            padding: 6px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .fields {
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+            min-height: 20px;
+        }
+
+        .field, .method {
+            padding: 2px 0;
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .field {
+            color: #333;
+        }
+
+        .method {
+            color: #555;
+        }
+
+        .interface-color { background: #e8f4f8; border-color: #0288d1; }
+        .abstract-color { background: #fff4e6; border-color: #f57c00; }
+        .concrete-color { background: #f0f9e8; border-color: #689f38; }
+        .enum-color { background: #f3e5f5; border-color: #7b1fa2; }
+
+        .arrow {
+            fill: none;
+            stroke: #333;
+            stroke-width: 2;
+        }
+
+        .arrow-implements {
+            stroke: #9b59b6;
+            stroke-dasharray: 5,5;
+        }
+
+        .arrow-extends {
+            stroke: #e74c3c;
+        }
+
+        .arrow-uses {
+            stroke: #3498db;
+        }
+
+        .arrow-depends {
+            stroke: #95a5a6;
+            stroke-dasharray: 5,5;
+        }
+
+        .arrow-head {
+            fill: #333;
+        }
+
+        .arrow-head-triangle {
+            fill: none;
+            stroke: #333;
+            stroke-width: 1.5;
+        }
+
+        text.connector-label {
+            font-size: 10px;
+            fill: #555;
+            background: white;
+            padding: 2px 4px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>BookMyShow - UML Class Diagram</h1>
+    <div class="controls">
+        <button onclick="resetLayout()">Reset Layout</button>
+        <button onclick="toggleLegend()">Legend</button>
+    </div>
+</header>
+
+<div class="legend" id="legend">
+    <div class="legend-item">
+        <div class="legend-box legend-interface"></div>
+        Interface
+    </div>
+    <div class="legend-item">
+        <div class="legend-box legend-abstract"></div>
+        Abstract Class
+    </div>
+    <div class="legend-item">
+        <div class="legend-box legend-concrete"></div>
+        Concrete Class
+    </div>
+    <div class="legend-item">
+        <div class="legend-box legend-enum"></div>
+        Enum
+    </div>
+    <div class="legend-item legend-connector">
+        <div class="connector-implements"></div>
+        Implements
+    </div>
+    <div class="legend-item legend-connector">
+        <div class="connector-extends"></div>
+        Extends
+    </div>
+    <div class="legend-item legend-connector">
+        <div class="connector-uses"></div>
+        Uses/Has
+    </div>
+    <div class="legend-item legend-connector">
+        <div class="connector-depends"></div>
+        Depends
+    </div>
+</div>
+
+<div id="diagram">
+    <svg id="connectors"></svg>
+</div>
+
+<script>
+    const CLASSES = [
+        {
+            id: 'show-service',
+            name: 'ShowService',
+            stereotype: '',
+            x: 500,
+            y: 50,
+            color: 'concrete-color',
+            fields: [
+                '- allShows: List<Show>',
+                '- allMovies: List<Movie>',
+                '- allTheaters: List<Theater>'
+            ],
+            methods: [
+                '+ addMovie(Movie): void',
+                '+ addTheater(Theater): void',
+                '+ scheduleShow(...): Show',
+                '+ getShowsForMovieInCity(...): List',
+                '+ getAvailableSeatsForShow(Show): List'
+            ]
+        },
+        {
+            id: 'booking-service',
+            name: 'BookingService',
+            stereotype: '',
+            x: 150,
+            y: 250,
+            color: 'concrete-color',
+            fields: [
+                '- allBookings: List<Booking>',
+                '- paymentService: PaymentService',
+                '- LOCK_DURATION_MINUTES: int'
+            ],
+            methods: [
+                '+ lockSeats(...): Booking',
+                '+ confirmBooking(...): Booking',
+                '+ cancelBooking(Booking): void',
+                '- releaseSeats(...): void',
+                '- releaseExpiredLocks(Show): void'
+            ]
+        },
+        {
+            id: 'payment-service',
+            name: 'PaymentService',
+            stereotype: '',
+            x: 500,
+            y: 250,
+            color: 'concrete-color',
+            fields: [],
+            methods: [
+                '+ process(...): Payment',
+                '+ refund(...): PaymentStatus'
+            ]
+        },
+        {
+            id: 'payment-processor',
+            name: 'PaymentProcessor',
+            stereotype: 'interface',
+            x: 500,
+            y: 400,
+            color: 'interface-color',
+            fields: [],
+            methods: [
+                '+ pay(double): PaymentStatus',
+                '+ refund(double): PaymentStatus',
+                '+ getMethodName(): String'
+            ]
+        },
+        {
+            id: 'upi-payment',
+            name: 'UPIPayment',
+            stereotype: '',
+            x: 300,
+            y: 550,
+            color: 'concrete-color',
+            fields: [
+                '- upiId: String'
+            ],
+            methods: []
+        },
+        {
+            id: 'card-payment',
+            name: 'CardPayment',
+            stereotype: '',
+            x: 500,
+            y: 550,
+            color: 'concrete-color',
+            fields: [
+                '- cardLastFourDigits: String'
+            ],
+            methods: []
+        },
+        {
+            id: 'wallet-payment',
+            name: 'WalletPayment',
+            stereotype: '',
+            x: 700,
+            y: 550,
+            color: 'concrete-color',
+            fields: [
+                '- walletId: String',
+                '- walletBalance: double'
+            ],
+            methods: []
+        },
+        {
+            id: 'user',
+            name: 'User',
+            stereotype: 'abstract',
+            x: 900,
+            y: 100,
+            color: 'abstract-color',
+            fields: [
+                '# id: String',
+                '# name: String',
+                '# email: String',
+                '# phone: String'
+            ],
+            methods: [
+                '+ getId(): String',
+                '+ getName(): String'
+            ]
+        },
+        {
+            id: 'customer',
+            name: 'Customer',
+            stereotype: '',
+            x: 850,
+            y: 280,
+            color: 'concrete-color',
+            fields: [
+                '- bookingHistory: List<Booking>'
+            ],
+            methods: [
+                '+ addBooking(Booking): void',
+                '+ getBookingHistory(): List'
+            ]
+        },
+        {
+            id: 'admin',
+            name: 'Admin',
+            stereotype: '',
+            x: 950,
+            y: 280,
+            color: 'concrete-color',
+            fields: [],
+            methods: []
+        },
+        {
+            id: 'city',
+            name: 'City',
+            stereotype: '',
+            x: 50,
+            y: 500,
+            color: 'concrete-color',
+            fields: [
+                '- id: String',
+                '- name: String'
+            ],
+            methods: [
+                '+ getId(): String',
+                '+ getName(): String'
+            ]
+        },
+        {
+            id: 'movie',
+            name: 'Movie',
+            stereotype: '',
+            x: 50,
+            y: 650,
+            color: 'concrete-color',
+            fields: [
+                '- id: String',
+                '- title: String',
+                '- durationMinutes: int',
+                '- language: String',
+                '- genre: String'
+            ],
+            methods: []
+        },
+        {
+            id: 'theater',
+            name: 'Theater',
+            stereotype: '',
+            x: 250,
+            y: 500,
+            color: 'concrete-color',
+            fields: [
+                '- id: String',
+                '- name: String',
+                '- city: City',
+                '- screens: List<Screen>'
+            ],
+            methods: [
+                '+ addScreen(Screen): void',
+                '+ getScreens(): List'
+            ]
+        },
+        {
+            id: 'screen',
+            name: 'Screen',
+            stereotype: '',
+            x: 450,
+            y: 650,
+            color: 'concrete-color',
+            fields: [
+                '- id: String',
+                '- name: String',
+                '- screenType: ScreenType',
+                '- theater: Theater',
+                '- seats: List<Seat>'
+            ],
+            methods: [
+                '+ addSeat(Seat): void',
+                '+ getSeats(): List'
+            ]
+        },
+        {
+            id: 'seat',
+            name: 'Seat',
+            stereotype: '',
+            x: 650,
+            y: 650,
+            color: 'concrete-color',
+            fields: [
+                '- id: String',
+                '- row: String',
+                '- seatNumber: int',
+                '- seatType: SeatType',
+                '- status: SeatStatus',
+                '- price: double'
+            ],
+            methods: [
+                '+ setStatus(SeatStatus): void'
+            ]
+        },
+        {
+            id: 'show',
+            name: 'Show',
+            stereotype: '',
+            x: 850,
+            y: 500,
+            color: 'concrete-color',
+            fields: [
+                '- id: String',
+                '- movie: Movie',
+                '- screen: Screen',
+                '- startTime: LocalDateTime',
+                '- seatStatusMap: Map',
+                '- seatLockExpiry: Map'
+            ],
+            methods: [
+                '+ setSeatStatus(String, Status): void',
+                '+ getLockExpiry(String): DateTime'
+            ]
+        },
+        {
+            id: 'booking',
+            name: 'Booking',
+            stereotype: '',
+            x: 250,
+            y: 800,
+            color: 'concrete-color',
+            fields: [
+                '- id: String',
+                '- customer: Customer',
+                '- show: Show',
+                '- seats: List<Seat>',
+                '- status: BookingStatus',
+                '- payment: Payment',
+                '- totalAmount: double'
+            ],
+            methods: [
+                '+ setStatus(BookingStatus): void',
+                '+ setPayment(Payment): void'
+            ]
+        },
+        {
+            id: 'payment',
+            name: 'Payment',
+            stereotype: '',
+            x: 650,
+            y: 800,
+            color: 'concrete-color',
+            fields: [
+                '- id: String',
+                '- amount: double',
+                '- status: PaymentStatus',
+                '- paymentMethod: String',
+                '- processedAt: LocalDateTime'
+            ],
+            methods: [
+                '+ setStatus(PaymentStatus): void',
+                '+ setProcessedAt(LocalDateTime): void'
+            ]
+        },
+        {
+            id: 'seat-type',
+            name: 'SeatType',
+            stereotype: 'enum',
+            x: 100,
+            y: 900,
+            color: 'enum-color',
+            fields: [
+                'REGULAR',
+                'PREMIUM',
+                'RECLINER'
+            ],
+            methods: []
+        },
+        {
+            id: 'seat-status',
+            name: 'SeatStatus',
+            stereotype: 'enum',
+            x: 250,
+            y: 900,
+            color: 'enum-color',
+            fields: [
+                'AVAILABLE',
+                'LOCKED',
+                'BOOKED'
+            ],
+            methods: []
+        },
+        {
+            id: 'booking-status',
+            name: 'BookingStatus',
+            stereotype: 'enum',
+            x: 400,
+            y: 900,
+            color: 'enum-color',
+            fields: [
+                'PENDING',
+                'CONFIRMED',
+                'CANCELLED'
+            ],
+            methods: []
+        },
+        {
+            id: 'payment-status',
+            name: 'PaymentStatus',
+            stereotype: 'enum',
+            x: 550,
+            y: 900,
+            color: 'enum-color',
+            fields: [
+                'PENDING',
+                'SUCCESS',
+                'FAILED'
+            ],
+            methods: []
+        },
+        {
+            id: 'screen-type',
+            name: 'ScreenType',
+            stereotype: 'enum',
+            x: 700,
+            y: 900,
+            color: 'enum-color',
+            fields: [
+                'REGULAR',
+                'IMAX',
+                'FOUR_DX'
+            ],
+            methods: []
+        }
+    ];
+
+    const CONNECTIONS = [
+        { f: 'show-service', t: 'movie', type: 'uses', label: 'manages' },
+        { f: 'show-service', t: 'theater', type: 'uses', label: 'manages' },
+        { f: 'show-service', t: 'show', type: 'uses', label: 'creates' },
+        { f: 'booking-service', t: 'booking', type: 'uses', label: 'manages' },
+        { f: 'booking-service', t: 'payment-service', type: 'uses', label: 'uses' },
+        { f: 'booking-service', t: 'show', type: 'depends', label: 'locks' },
+        { f: 'payment-service', t: 'payment-processor', type: 'uses', label: 'processes' },
+        { f: 'payment-service', t: 'payment', type: 'uses', label: 'creates' },
+        { f: 'upi-payment', t: 'payment-processor', type: 'implements', label: '' },
+        { f: 'card-payment', t: 'payment-processor', type: 'implements', label: '' },
+        { f: 'wallet-payment', t: 'payment-processor', type: 'implements', label: '' },
+        { f: 'customer', t: 'user', type: 'extends', label: '' },
+        { f: 'admin', t: 'user', type: 'extends', label: '' },
+        { f: 'theater', t: 'city', type: 'uses', label: 'has' },
+        { f: 'theater', t: 'screen', type: 'uses', label: 'has' },
+        { f: 'screen', t: 'seat', type: 'uses', label: 'has' },
+        { f: 'screen', t: 'screen-type', type: 'depends', label: 'uses' },
+        { f: 'seat', t: 'seat-type', type: 'depends', label: 'type' },
+        { f: 'seat', t: 'seat-status', type: 'depends', label: 'status' },
+        { f: 'show', t: 'movie', type: 'uses', label: 'displays' },
+        { f: 'show', t: 'screen', type: 'uses', label: 'uses' },
+        { f: 'booking', t: 'customer', type: 'uses', label: 'by' },
+        { f: 'booking', t: 'show', type: 'uses', label: 'for' },
+        { f: 'booking', t: 'seat', type: 'uses', label: 'includes' },
+        { f: 'booking', t: 'booking-status', type: 'depends', label: 'status' },
+        { f: 'booking', t: 'payment', type: 'uses', label: 'has' },
+        { f: 'payment', t: 'payment-status', type: 'depends', label: 'status' }
+    ];
+
+    let dragging = null;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function createDiagram() {
+        const container = document.getElementById('diagram');
+
+        CLASSES.forEach(cls => {
+            const box = document.createElement('div');
+            box.className = `class-box ${cls.color}`;
+            box.id = `box-${cls.id}`;
+            box.style.left = cls.x + 'px';
+            box.style.top = cls.y + 'px';
+
+            let header = `<div class="class-header">`;
+            if (cls.stereotype) {
+                header += `<div class="stereotype">&laquo;${cls.stereotype}&raquo;</div>`;
+            }
+            header += `<div>${cls.name}</div></div>`;
+
+            let content = '<div class="class-content">';
+            if (cls.fields.length > 0) {
+                content += '<div class="fields">';
+                cls.fields.forEach(f => {
+                    content += `<div class="field">${f}</div>`;
+                });
+                content += '</div>';
+            }
+            if (cls.methods.length > 0) {
+                cls.methods.forEach(m => {
+                    content += `<div class="method">${m}</div>`;
+                });
+            }
+            content += '</div>';
+
+            box.innerHTML = header + content;
+            box.addEventListener('mousedown', startDrag);
+            container.appendChild(box);
+        });
+
+        redrawConnectors();
+    }
+
+    function startDrag(e) {
+        dragging = this;
+        const rect = this.getBoundingClientRect();
+        const container = document.getElementById('diagram');
+        const containerRect = container.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        this.classList.add('dragging');
+    }
+
+    function moveDrag(e) {
+        if (!dragging) return;
+        const container = document.getElementById('diagram');
+        const containerRect = container.getBoundingClientRect();
+        let x = e.clientX - containerRect.left - offsetX;
+        let y = e.clientY - containerRect.top - offsetY;
+        x = Math.max(0, Math.min(x, containerRect.width - dragging.offsetWidth));
+        y = Math.max(0, Math.min(y, containerRect.height - dragging.offsetHeight));
+        dragging.style.left = x + 'px';
+        dragging.style.top = y + 'px';
+        redrawConnectors();
+    }
+
+    function stopDrag() {
+        if (dragging) {
+            dragging.classList.remove('dragging');
+            dragging = null;
+        }
+    }
+
+    function getBoxCenter(id) {
+        const box = document.getElementById(`box-${id}`);
+        const rect = box.getBoundingClientRect();
+        const container = document.getElementById('diagram');
+        const containerRect = container.getBoundingClientRect();
+        return {
+            x: rect.left - containerRect.left + rect.width / 2,
+            y: rect.top - containerRect.top + rect.height / 2
+        };
+    }
+
+    function redrawConnectors() {
+        const svg = document.getElementById('connectors');
+        svg.innerHTML = '';
+
+        CONNECTIONS.forEach(conn => {
+            const from = getBoxCenter(conn.f);
+            const to = getBoxCenter(conn.t);
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            const d = `M ${from.x} ${from.y} L ${to.x} ${to.y}`;
+            path.setAttribute('d', d);
+            path.setAttribute('class', `arrow arrow-${conn.type}`);
+            svg.appendChild(path);
+
+            if (conn.type === 'extends' || conn.type === 'implements') {
+                const arrowPath = createArrowHead(to, from, conn.type);
+                svg.appendChild(arrowPath);
+            } else {
+                const arrowPath = createArrowHead(to, from, conn.type === 'uses' ? 'uses' : 'depends');
+                svg.appendChild(arrowPath);
+            }
+        });
+    }
+
+    function createArrowHead(to, from, type) {
+        const angle = Math.atan2(to.y - from.y, to.x - from.x);
+        const size = 12;
+        const angle1 = angle + Math.PI * 0.85;
+        const angle2 = angle - Math.PI * 0.85;
+        const x1 = to.x - Math.cos(angle1) * size;
+        const y1 = to.y - Math.sin(angle1) * size;
+        const x2 = to.x - Math.cos(angle2) * size;
+        const y2 = to.y - Math.sin(angle2) * size;
+
+        const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        let points = '';
+
+        if (type === 'implements') {
+            points = `${to.x},${to.y} ${x1},${y1} ${x2},${y2}`;
+            polygon.setAttribute('class', `arrow-head-triangle arrow-${type}`);
+        } else if (type === 'extends') {
+            const midX = (to.x + x1) / 2;
+            const midY = (to.y + y1) / 2;
+            const midX2 = (to.x + x2) / 2;
+            const midY2 = (to.y + y2) / 2;
+            points = `${to.x},${to.y} ${x1},${y1} ${midX},${midY} ${midX2},${midY2} ${x2},${y2}`;
+            polygon.setAttribute('class', `arrow-head arrow-${type}`);
+        } else {
+            points = `${to.x},${to.y} ${x1},${y1} ${x2},${y2}`;
+            polygon.setAttribute('class', `arrow-head arrow-${type}`);
+        }
+
+        polygon.setAttribute('points', points);
+        return polygon;
+    }
+
+    function resetLayout() {
+        CLASSES.forEach(cls => {
+            const box = document.getElementById(`box-${cls.id}`);
+            box.style.left = cls.x + 'px';
+            box.style.top = cls.y + 'px';
+        });
+        redrawConnectors();
+    }
+
+    function toggleLegend() {
+        const legend = document.getElementById('legend');
+        legend.style.display = legend.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    document.addEventListener('mousemove', moveDrag);
+    document.addEventListener('mouseup', stopDrag);
+
+    window.onload = createDiagram;
+</script>
+</body>
+</html>
